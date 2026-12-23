@@ -234,8 +234,13 @@ class TouchJoystickView(context: Context, node: ControlNode) : BaseTouchControl(
     private var releaseAimTask: Runnable? = null
     private var lastReportedX = 0f
     private var lastReportedY = 0f
+    private var attackHeld = false
 
     override fun onDetachedFromWindow() {
+        if (attackHeld) {
+            attackHeld = false
+            NativeBridge.onGamepadAxis(TouchControlManager.AXIS_RTRIGGER, -1f)
+        }
         // A rebuilt layout replaces this joystick: finish its aim release now, or it fires later and zeroes the new one's aim.
         releaseAimTask?.let {
             removeCallbacks(it)
@@ -316,9 +321,10 @@ class TouchJoystickView(context: Context, node: ControlNode) : BaseTouchControl(
                             StrafeInput.setRightActive(true)
                         }
 
-                        if (node.type == ControlType.JOYSTICK_RIGHT) {
+                        if (node.type == ControlType.JOYSTICK_RIGHT && !node.aimOnly) {
                             // Charge starts on the first press: hold RT (SK charges while RT = +1) and aim with the stick; a quick tap is a short RT press, the basic primary attack.
                             NativeBridge.onGamepadAxis(TouchControlManager.AXIS_RTRIGGER, 1f)
+                            attackHeld = true
                         }
 
                         updateKnob(x, y)
@@ -353,8 +359,8 @@ class TouchJoystickView(context: Context, node: ControlNode) : BaseTouchControl(
         isDragging = false
         pointerId = -1
         resetKnob()
-
-        if (node.type == ControlType.JOYSTICK_RIGHT) {
+        if (attackHeld) {
+            attackHeld = false
             NativeBridge.onGamepadAxis(TouchControlManager.AXIS_RTRIGGER, -1f)
         }
     }

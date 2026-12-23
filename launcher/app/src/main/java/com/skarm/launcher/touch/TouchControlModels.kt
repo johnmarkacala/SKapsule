@@ -33,6 +33,8 @@ data class ControlNode(
     val keyCode: Int = -1,
     /** Left stick only; stored inverted so layouts saved before the option (Gson leaves a missing field false) keep auto-rotate on. */
     var holdFacing: Boolean = false,
+    /** Right stick (Face) only: aim without the touch starting an attack/charge. Off (incl. layouts saved before it existed) keeps attack on touch. */
+    var aimOnly: Boolean = false,
 ) {
     var autoRotate: Boolean
         get() = !holdFacing
@@ -176,6 +178,8 @@ object TouchControlManager {
         fresh.renderScale = old.renderScale
         val autoRotate = old.nodes.firstOrNull { it.type == ControlType.JOYSTICK_LEFT }?.autoRotate ?: true
         fresh.nodes.filter { it.type == ControlType.JOYSTICK_LEFT }.forEach { it.autoRotate = autoRotate }
+        val aimOnly = old.nodes.firstOrNull { it.type == ControlType.JOYSTICK_RIGHT }?.aimOnly ?: false
+        fresh.nodes.filter { it.type == ControlType.JOYSTICK_RIGHT }.forEach { it.aimOnly = aimOnly }
         return fresh
     }
 
@@ -208,8 +212,8 @@ object TouchControlManager {
         // Both sticks float: each appears under the thumb inside a square pad in its half of the screen.
         layout.nodes.add(ControlNode("joy_move", ControlType.JOYSTICK_LEFT, 0.20f, STICK_Y, scale = STICK_SCALE))
 
-        // Right Joystick (Face): hold to charge or aim, tap for the primary attack (Joystick implementation).
-        layout.nodes.add(ControlNode("joy_face", ControlType.JOYSTICK_RIGHT, 0.80f, STICK_Y, scale = STICK_SCALE))
+        // Right Joystick (Face): aim only by default; "Attack on touch" in its editor dialog restores tap/hold attack.
+        layout.nodes.add(ControlNode("joy_face", ControlType.JOYSTICK_RIGHT, 0.80f, STICK_Y, scale = STICK_SCALE, aimOnly = true))
 
         // Escape: top-left, level with the chrome row beside it.
         layout.nodes.add(ControlNode("btn_esc", ControlType.BUTTON, ESC_X, ESC_Y, keyCode = KEY_ESCAPE, label = "ESC"))

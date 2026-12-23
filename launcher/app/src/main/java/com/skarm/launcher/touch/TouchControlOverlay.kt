@@ -73,6 +73,7 @@ class TouchControlOverlay @JvmOverloads constructor(
     private var cachedNodeTitle: TextView? = null
     private var cachedVisibleSwitch: Switch? = null
     private var cachedAutoRotateSwitch: Switch? = null
+    private var cachedFaceAttackSwitch: Switch? = null
     private var cachedScaleLabel: TextView? = null
     private var cachedScaleSlider: SeekBar? = null
 
@@ -303,6 +304,14 @@ class TouchControlOverlay @JvmOverloads constructor(
                 setOnCheckedChangeListener { _, isChecked ->
                     selectedView?.node?.autoRotate = isChecked
                     syncFacingLock()
+                }
+            }.also { addView(it) }
+            cachedFaceAttackSwitch = Switch(context).apply {
+                text = "Attack on touch"
+                setTextColor(Color.WHITE)
+                visibility = View.GONE
+                setOnCheckedChangeListener { _, isChecked ->
+                    selectedView?.node?.aimOnly = !isChecked
                 }
             }.also { addView(it) }
             val scaleLabel = whiteText("Scale").also { cachedScaleLabel = it }
@@ -1053,6 +1062,10 @@ class TouchControlOverlay @JvmOverloads constructor(
             cachedAutoRotateSwitch?.apply {
                 visibility = if (node.type == ControlType.JOYSTICK_LEFT) View.VISIBLE else View.GONE
                 isChecked = node.autoRotate
+            }
+            cachedFaceAttackSwitch?.apply {
+                visibility = if (node.type == ControlType.JOYSTICK_RIGHT) View.VISIBLE else View.GONE
+                isChecked = !node.aimOnly
             }
             scaleSlider.progress = ((node.scale - 0.5f) * 100).roundToInt()
             cachedScaleLabel?.text = scaleText(node.scale)

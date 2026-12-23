@@ -3,6 +3,11 @@
 Notable changes per release. Versions are the git tags the APKs are built from
 (`vX.Y.Z` → `skapsule-vX.Y.Z.apk`).
 
+## Unreleased
+
+### Changed
+
+- **Right joystick (Face) can aim without attacking**: new layouts only turn you when you touch it, with no charge or primary attack. Turn "Attack on touch" on in the right stick's editor dialog to bring the old tap/hold attack back; existing layouts keep whichever you had.
 
 ## 3.1.2
 

@@ -17,6 +17,7 @@ class LayoutMigrationTest {
         layout.renderScale = 0.8f
         layout.nodes.first { it.id == "btn_esc" }.xPercent = 0.9f
         layout.nodes.first { it.type == ControlType.JOYSTICK_LEFT }.autoRotate = false
+        layout.nodes.first { it.type == ControlType.JOYSTICK_RIGHT }.aimOnly = false
     }
 
     @Test
@@ -31,6 +32,7 @@ class LayoutMigrationTest {
         assertEquals(0.8f, reset.renderScale, 0f)
         assertFalse(reset.nodes.first { it.type == ControlType.JOYSTICK_LEFT }.autoRotate)
         assertTrue(reset.nodes.first { it.type == ControlType.JOYSTICK_RIGHT }.autoRotate)
+        assertFalse(reset.nodes.first { it.type == ControlType.JOYSTICK_RIGHT }.aimOnly)
     }
 
     @Test
@@ -49,6 +51,8 @@ class LayoutMigrationTest {
         assertEquals(0.75f, reset.renderScale, 0f)
         assertTrue(reset.controlsEnabled)
         assertTrue(reset.nodes.first { it.type == ControlType.JOYSTICK_LEFT }.autoRotate)
+        // Saved before aimOnly existed: attack on touch stays, despite the fresh default being aim-only.
+        assertFalse(reset.nodes.first { it.type == ControlType.JOYSTICK_RIGHT }.aimOnly)
         assertEquals(TouchControlManager.createDefaultLayout().nodes.map { it.id }, reset.nodes.map { it.id })
     }
 }
