@@ -239,7 +239,7 @@ jobs:
           echo "VERSION=$NAME" >> "$GITHUB_OUTPUT"
           echo "SK_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
 
-      - name: Assemble debug APK (fork tweak: auto-signed with the debug key, so it installs without a release keystore)
+      - name: "Assemble debug APK (fork tweak: auto-signed with the debug key, so it installs without a release keystore)"
         working-directory: launcher
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }} # Gradle 9 runs on JDK 25
